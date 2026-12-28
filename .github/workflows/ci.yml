@@ -47,3 +47,42 @@ jobs:
       - name: Scan complete history
         working-directory: .
         run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Validate frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm audit --audit-level=high
+      - name: Build and boot the demo
+        run: |
+          python3 scripts/setup.py
+          docker compose config --quiet
+          docker compose build api frontend
+          docker compose up -d --build
+          for n in {1..100}; do
+            if curl -fsS http://localhost:3000/api/v1/auth/config; then break; fi
+            sleep 3
+          done
+          curl -fsS http://localhost:8000/health/ready
+          curl -fsS http://localhost:3000/api/v1/auth/config
+          docker compose exec -T worker python -m app.workers.worker --healthcheck
+          docker compose exec -T scheduler python -m app.workers.scheduler --healthcheck
+          sh scripts/db.sh backup
+          sh scripts/db.sh restore backups/*.dump
+      - name: Diagnose startup
+        if: failure()
+        run: docker compose logs --tail=80 api frontend worker scheduler migrate
+

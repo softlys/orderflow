@@ -1,0 +1,28 @@
+@layer components{
+  .order-line{display:grid;grid-template-columns:minmax(0,1fr) 85px auto;align-items:end;gap:8px}
+  .estimate{position:sticky;top:calc(var(--top,60px) + 18px);gap:10px}
+  .dialog .estimate{position:static}
+  .equipment-card{display:flex;flex-direction:column;gap:15px;padding:17px 18px;transition:border-color .15s,box-shadow .15s}
+  .equipment-card:hover{border-color:var(--accent);box-shadow:0 4px 12px rgb(34 50 106 / .07)}
+  .equipment-card h3{margin-top:5px;line-height:1.45}
+  .equipment-card>div:last-child{margin-top:auto;font-size:13px}
+  .equipment-icon{position:relative;overflow:hidden;width:48px;height:48px;border-radius:12px;flex-shrink:0}
+  .equipment-icon>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .notification-new{background:color-mix(in srgb,var(--soft) 38%,var(--card))}
+  .dropzone{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--border));padding:34px 18px;gap:15px;background:color-mix(in srgb,var(--soft) 38%,var(--card));transition:background .15s}
+  .dropzone[data-over=true]{background:var(--soft)}
+  .dropzone>span{display:grid;place-items:center;width:49px;height:49px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--accent-text);box-shadow:var(--shadow)}
+  .dropzone p{color:var(--subtle);font-size:13px;margin-top:5px}
+  .preview .input{font-size:12px}
+  .chat-body{display:flex;flex-direction:column;gap:12px;background:var(--hover);min-height:320px;max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--border);padding:16px}
+  .chat-body>.empty{margin:auto}
+  .chat-exchange{display:flex;flex-direction:column;gap:9px;font-size:13px;min-width:0}
+  .chat-exchange p{padding:10px 13px;border-radius:11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+  .chat-user{align-self:flex-end;background:var(--accent);color:var(--on-accent);max-width:85%}
+  .chat-message{align-self:flex-start;max-width:min(100%,510px)}
+  .chat-message p{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+  @media(max-width:850px){
+    .estimate{position:static}
+    .order-line{grid-template-columns:minmax(0,1fr) 68px auto;gap:5px}
+  }
+}
