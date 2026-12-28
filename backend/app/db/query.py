@@ -26,17 +26,17 @@ async def scoped_get[T: TenantEntity](
 
 def search(q: str, *columns: Any) -> ColumnElement[bool]:
     value = q.strip().replace("/", "//").replace("%", "/%").replace("_", "/_")
-    return or_(*(col.ilike(f"%{value}%", escape="/") for col in columns))
+    return or_(*(col.collate("und-x-icu").ilike(f"%{value}%", escape="/") for col in columns))
 
 
-def ordered[T](query: Select[tuple[T]], model: Any, f: Filters, allowed: str) -> Select[tuple[T]]:
+def ordered[T](query: Select[T], model: Any, f: Filters, allowed: str) -> Select[T]:
     col = getattr(model, f.sort) if f.sort in allowed.split() else model.created_at
     return query.order_by(
         (col.asc() if f.direction == "asc" else col.desc()).nulls_last(), model.id
     )
 
 
-async def page[T](db: AsyncSession, query: Select[tuple[T]], f: Filters) -> tuple[list[T], int]:
+async def page[T](db: AsyncSession, query: Select[T], f: Filters) -> tuple[list[T], int]:
     total = await db.scalar(select(func.count()).select_from(query.order_by(None).subquery())) or 0
     return list(await db.scalars(query.offset(f.offset).limit(f.size))), total
 
