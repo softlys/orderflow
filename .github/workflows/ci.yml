@@ -40,7 +40,7 @@ jobs:
       - run: uv run --frozen ruff check app tests && uv run --frozen ruff format --check app tests
       - run: uv run --frozen mypy app
       - run: uv run --frozen alembic upgrade head && uv run --frozen alembic check
-      - run: uv run --frozen pytest -q --cov=app --cov-report=term-missing
+      - run: uv run --frozen python -m pytest -q --cov=app --cov-report=term-missing
       - run: |
           uv export --no-dev --frozen --no-emit-project --no-hashes -o /tmp/runtime.txt
           uv run --frozen pip-audit --ignore-vuln CVE-2026-137940 --disable-pip --no-deps -r /tmp/runtime.txt
