@@ -1,0 +1,48 @@
+[project]
+name = "orderflow"
+version = "1.0.0"
+description = "Multi-organization order, rental and workflow services"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.121,<1", "uvicorn[standard]>=0.35,<1",
+  "sqlalchemy[asyncio]>=2.0.45,<2.2", "asyncpg>=0.30,<1", "alembic>=1.17,<2",
+  "pydantic[email]>=2.12,<3", "pydantic-settings>=2.11,<3",
+  "redis>=6,<9", "aiogram>=3.22,<4", "httpx>=0.28,<1",
+  "argon2-cffi>=25.1", "python-multipart>=0.0.20",
+  "openpyxl>=3.1.5,<4", "defusedxml>=0.7.1",
+  "prometheus-client>=0.23,<1", "sentry-sdk[fastapi]>=2.40,<3",
+  "tzdata>=2025.2", "aiosmtplib>=4,<6", "pillow>=12,<14",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.4,<10", "pytest-asyncio>=1.2,<2", "pytest-cov>=7,<9",
+  "ruff>=0.14,<1", "mypy>=1.18,<3", "types-openpyxl", "types-defusedxml",
+  "pip-audit>=2.9,<4",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ASYNC", "RUF006"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+files = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra"
