@@ -1,0 +1,92 @@
+name: orderflow
+x-service: &service
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://orderflow:${POSTGRES_PASSWORD:?Run scripts/setup.py}@postgres:5432/${POSTGRES_DB}
+    REDIS_URL: redis://:${REDIS_PASSWORD:?Run scripts/setup.py}@redis:6379/0
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  stop_grace_period: 40s
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orderflow
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U orderflow -d $$POSTGRES_DB"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    command: ["redis-server","--appendonly","yes","--requirepass","${REDIS_PASSWORD}"]
+    volumes: [cache:/data]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+  migrate:
+    <<: *service
+    restart: "no"
+    command: ["sh","-ec","alembic upgrade head && if [ \"$$APP_ENV\" = demo ]; then python -m app.demo.seed; fi"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  api:
+    <<: *service
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *service
+    command: ["python","-m","app.workers.worker"]
+    healthcheck:
+      test: ["CMD","python","-m","app.workers.worker","--healthcheck"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+  scheduler:
+    <<: *service
+    command: ["python","-m","app.workers.scheduler"]
+    healthcheck:
+      test: ["CMD","python","-m","app.workers.scheduler","--healthcheck"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+  bot:
+    <<: *service
+    command: ["python","-m","app.bot"]
+    restart: on-failure
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/v1/auth/config').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+volumes:
+  pg:
+  cache:

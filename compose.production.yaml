@@ -1,0 +1,16 @@
+services:
+  mailpit:
+    profiles: ["mail-testing"]
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    environment:
+      DOMAIN: ${DOMAIN:?Specify DOMAIN}
+    depends_on:
+      frontend: {condition: service_healthy}
+volumes:
+  certificates:
