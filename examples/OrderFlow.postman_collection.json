@@ -1,0 +1,261 @@
+{
+  "info": {
+    "name": "OrderFlow local walkthrough",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Demo session",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/demo",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"owner\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set('csrf',pm.cookies.get('of_csrf'))",
+              "for (const [k,d] of [['start',8],['end',10]]) pm.collectionVariables.set(k,new Date(Date.now()+d*86400000).toISOString().slice(0,10))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My membership",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/equipment?size=10",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set('product',pm.response.json().items[0].id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/customers?size=10",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create customer",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/customers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Rentora QA\",\n  \"email\": \"sample@example.com\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set('customer',pm.response.json().id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer}}\",\n  \"items\": [\n    {\n      \"equipment_id\": \"{{product}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"start_date\": \"{{start}}\",\n  \"end_date\": \"{{end}}\",\n  \"source\": \"api\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set('order',pm.response.json().id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order detail",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/orders/{{order}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/orders/{{order}}/transition",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"status\": \"confirmed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/analytics",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order workbook",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/exports/orders?format=xlsx",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Success',()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
