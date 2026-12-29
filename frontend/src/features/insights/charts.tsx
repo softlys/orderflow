@@ -77,7 +77,7 @@ export function Revenue({data}:{data:Analytics}){
   const axes=<>
     <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4"/>
     <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{fontSize:11,fill:"var(--subtle)"}} tickMargin={12} minTickGap={23} interval="preserveStartEnd" tickFormatter={v=>date(v)}/>
-    <YAxis width={48} tickLine={false} axisLine={false} tick={{fontSize:11,fill:"var(--subtle)"}} allowDecimals={false} tickFormatter={v=>nf.format(v)}/>
+    <YAxis width={72} tickLine={false} axisLine={false} tick={{fontSize:11,fill:"var(--subtle)"}} allowDecimals={false} tickFormatter={v=>nf.format(v)}/>
     <Tooltip cursor={isMoney?{stroke:"var(--accent)",strokeDasharray:"4 3"}:{fill:"var(--muted)"}} contentStyle={{background:"var(--card)",borderColor:"var(--border)",borderRadius:9,fontSize:12,boxShadow:"var(--shadow)"}} itemStyle={{color:"var(--foreground)"}} labelFormatter={v=>date(String(v),"long")} formatter={v=>[isMoney?price(Number(v)):String(v),names[mode]]}/>
   </>;
   const margin={top:9,right:7,bottom:9,left:0};
@@ -107,7 +107,7 @@ export function Distribution({data}:{data:Analytics}){
   const items=(sorted.length>6?[...sorted.slice(0,5),{name:t("Другие","Other"),count:sorted.slice(5).reduce((n,x)=>n+x.count,0)}]:sorted).map((s,i)=>({...s,fill:palette[i]}));
   return <Card className="distribution" title={t("Статусы заказов","Order status")} actions={<More href="/orders">{t("Все заказы","View all")}</More>}>
     {items.length?<div className="ring-row">
-      <div className="ring" aria-hidden>
+      <div className="status-wheel" aria-hidden>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart><Pie paddingAngle={1.6} data={items} dataKey="count" nameKey="name" startAngle={90} endAngle={-270} innerRadius="74%" outerRadius="97%" cornerRadius={3} stroke="none" isAnimationActive={false}/></PieChart>
         </ResponsiveContainer>

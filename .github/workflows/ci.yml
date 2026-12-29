@@ -82,6 +82,14 @@ jobs:
           docker compose exec -T scheduler python -m app.workers.scheduler --healthcheck
           sh scripts/db.sh backup
           sh scripts/db.sh restore backups/*.dump
+      - name: Unit and browser scenarios
+        working-directory: frontend
+        env:
+          E2E_URL: http://127.0.0.1:3000
+        run: |
+          npm test
+          npx playwright install --with-deps chromium
+          npm run e2e
       - name: Diagnose startup
         if: failure()
         run: docker compose logs --tail=80 api frontend worker scheduler migrate

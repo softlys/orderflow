@@ -18,10 +18,10 @@
   .distribution{display:flex;flex-direction:column}
   .distribution .card-content{display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:12px}
   .ring-row{display:flex;align-items:center;justify-content:center;gap:clamp(11px,1.2vw,24px);width:100%;margin:auto 0;min-height:158px}
-  .ring{position:relative;flex:0 0 42%;min-width:0;max-width:210px;aspect-ratio:1/1}
-  .ring>div:last-child{position:absolute;inset:23%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .ring strong{font-size:clamp(23px,2vw,32px);letter-spacing:-.045em;line-height:1.34;font-weight:680}
-  .ring small{font-size:11px}
+  .status-wheel{position:relative;flex:0 0 42%;min-width:0;max-width:210px;aspect-ratio:1/1}
+  .status-wheel>div:last-child{position:absolute;inset:23%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .status-wheel strong{font-size:clamp(23px,2vw,32px);letter-spacing:-.045em;line-height:1.34;font-weight:680}
+  .status-wheel small{font-size:11px}
   .legend{display:flex;flex-direction:column;gap:9px;min-width:0;flex:1}
   .legend>.row{font-size:12px;color:var(--subtle);gap:7px}
   .legend strong{font-size:12px;font-weight:595;color:var(--foreground)}
@@ -44,7 +44,7 @@
   @media(min-width:1650px){
     .distribution .legend .row,.distribution .legend strong{font-size:13px}
     .kpi{padding:19px 22px}
-    .ring{flex-basis:45%}
+    .status-wheel{flex-basis:45%}
   }
   @media(max-width:1380px){
     .insights-grid{grid-template-columns:minmax(0,1.8fr) minmax(325px,1fr)}
@@ -71,7 +71,7 @@
     .insights-grid .data-table .person{max-width:172px}
     .trend-plot{height:230px}
     .ring-row{max-width:500px;gap:24px;margin-inline:auto}
-    .ring{max-width:184px}
+    .status-wheel{max-width:184px}
     .distribution .legend .row,.distribution .legend strong{font-size:13px}
     .distribution .card-content{gap:16px}
     .metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
