@@ -116,7 +116,7 @@ test("Excel validation separates invalid rows into a downloadable workbook", asy
   await page.locator('input[type="file"]').setInputFiles("../examples/customers_errors.xlsx");
   const { id, duplicate_id } = await (await preview).json();
   await button(page, "Проверить строки").click();
-  await expect(page.getByText("Проблемные строки")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Проблемные строки" })).toBeVisible();
   const file = page.waitForEvent("download");
   await button(page, "Скачать ошибки").click();
   expect((await file).suggestedFilename()).toBe("import-errors.xlsx");

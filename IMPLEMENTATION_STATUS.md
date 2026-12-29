@@ -1,9 +1,14 @@
 # Implementation status
 
-## Foundation
+The app, bot, workers, demo, deployment files, browser tests and guides are implemented. The [acceptance report](docs/acceptance-report.md) lists measured results and remaining checks. The [Russian handover](docs/final-report.ru.md) records defects and corrections.
 
-The workspace, Git identity and target repository have been checked. Python 3.12 and Node 24 are available. Docker is unavailable on the Windows workstation. Compose builds and startup must be checked on a Linux runner. The API, simulator and integration contracts are agreed.
+## Evidence
 
-## Next checks
+- Reversible migration on PostgreSQL, separate database recovery, parallel reservation and idempotency tests.
+- 143 backend tests passed with 86% measured line coverage. Eight Vitest checks and five Playwright scenarios passed locally.
+- Docker Compose startup, builds, health and backup drill passed on a GitHub-hosted Linux runner.
+- Corrected cyclic FK creation, test module discovery and chart clipping.
 
-Bring up isolated PostgreSQL and Redis instances. Apply the migration, test core transactions and tenant access, exercise the connected clients and record evidence in [acceptance](docs/acceptance-report.md). The external services have no supplied credentials. No live provider result is inferred from contract tests.
+## Remaining release gates
+
+Exhaustively review interactive controls by role. Verify real credentials in isolated provider sandboxes and rehearse production operations. Review file scanning, capacity and the scoped dependency advisory before customer use. No public server has been deployed.
